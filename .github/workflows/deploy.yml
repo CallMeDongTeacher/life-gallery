@@ -12,9 +12,14 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v5
 
-      - name: Enable Corepack (for pnpm)
-        run: corepack enable
+      # 1. 先用官方 action 预安装 pnpm，代替手动的 corepack enable
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+          run_install: false
 
+      # 2. 再安装 Node.js，此时 pnpm 已就绪，缓存路径可以正确解析
       - name: Setup Node.js
         uses: actions/setup-node@v5
         with:
