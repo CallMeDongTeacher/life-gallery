@@ -2,46 +2,60 @@ name: Build and Deploy Life Gallery
 
 on:
   push:
-    branches: [ main ]
+    branches: [ master, main ]
   workflow_dispatch:
 
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
 
-      # 1. 先用官方 action 预安装 pnpm，代替手动的 corepack enable
+      # 先安装 pnpm，避免找不到 pnpm 或缓存路径校验失败
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
         with:
           version: 9
           run_install: false
 
-      # 2. 再安装 Node.js，此时 pnpm 已就绪，缓存路径可以正确解析
+      # 升级到 Node 22，避免 Node 20 弃用警告
+      # 不启用 cache: 'pnpm'，彻底规避 Path Validation Error
       - name: Setup Node.js
         uses: actions/setup-node@v5
         with:
           node-version: '22'
-          cache: 'pnpm'
-          cache-dependency-path: 'web/pnpm-lock.yaml'
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
         working-directory: ./web
+        run: pnpm install --no-frozen-lockfile
 
+      # 1. 切图并生成正式作品索引
       - name: Build gallery index
+        working-directory: ./web
         run: pnpm gallery:build
-        working-directory: ./web
 
+      # 2. 生产构建，生成 web/dist
       - name: Production build
-        run: pnpm build
         working-directory: ./web
+        run: pnpm build
 
+      # 3. 上传 dist 压缩包，可在 Actions 页面底部 Artifacts 下载
+      - name: Upload dist artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: web/dist
+          if-no-files-found: error
+
+      # 4. 自动部署到 Cloudflare Pages（可选）
+      # 需先在仓库 Settings -> Secrets and variables -> Actions 中配置：
+      # CLOUDFLARE_API_TOKEN
+      # CLOUDFLARE_ACCOUNT_ID
       - name: Deploy to Cloudflare Pages
         uses: cloudflare/wrangler-action@v3
         with:
-          apiToken: $      {{ secrets.CLOUDFLARE_API_TOKEN }}
-    accountId: $      {{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-    command: pages deploy web/dist --project-name=images
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy web/dist --project-name=images
