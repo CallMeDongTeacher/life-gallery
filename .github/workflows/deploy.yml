@@ -12,24 +12,24 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js (20+)
+      # 1. 在 setup-node 之前先启用 corepack 激活 pnpm
+      - name: Enable Corepack (for pnpm)
+        run: corepack enable
+
+      # 2. 升级 Node.js 到 22，此时 pnpm 已可用，cache 能够正常读取
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           cache: 'pnpm'
-
-      - name: Install pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          version: 9
-          run_install: false
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
       - name: Build gallery index
         run: pnpm gallery:build
+        working-directory: ./web
 
       - name: Production build
         run: pnpm build
-        working-directory: ./web # 构建命令在 web 子目录下执行
+        working-directory: ./web
