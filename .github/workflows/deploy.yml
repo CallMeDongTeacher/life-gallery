@@ -10,21 +10,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
-      # 1. 在 setup-node 之前先启用 corepack 激活 pnpm
       - name: Enable Corepack (for pnpm)
         run: corepack enable
 
-      # 2. 升级 Node.js 到 22，此时 pnpm 已可用，cache 能够正常读取
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: '22'
           cache: 'pnpm'
+          cache-dependency-path: 'web/pnpm-lock.yaml'
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+        working-directory: ./web
 
       - name: Build gallery index
         run: pnpm gallery:build
