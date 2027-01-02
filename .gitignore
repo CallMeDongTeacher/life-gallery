@@ -17,10 +17,7 @@ out/
 *.log
 .upstream.local.json
 
-# 摄影师个人系列的高清原片不入库（但保留 .gitkeep 与 _demo 官方示例图）
-02-摄影存档/**/原图/*
-!02-摄影存档/**/原图/.gitkeep
-!02-摄影存档/_demo/**
+# 摄影师个人系列的高清原片入库（但保留 .gitkeep 与 _demo 官方示例图）
 .DS_Store
 ._*
 
