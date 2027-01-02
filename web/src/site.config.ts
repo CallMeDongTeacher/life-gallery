@@ -38,10 +38,10 @@ export interface SiteConfig {
 }
 
 export const siteConfig: SiteConfig = {
-  title: "摄影存档",
+  title: "九班",
   brand: {
-    primary: "LIFE",
-    secondary: "GALLERY",
+    primary: "九班",
+    secondary: "图集",
   },
   entryLabel: "点击进入",
   accentColor: "#d4c5a9",
